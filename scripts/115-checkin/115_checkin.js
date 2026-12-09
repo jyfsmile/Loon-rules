@@ -16,6 +16,7 @@
 var API_URL = "https://proapi.115.com/android/2.0/user/points_sign";
 var UA = "Mozilla/5.0 AppleWebKit/600 Safari/600 Chrome/124.0.0.0 115disk/99.99.99.99";
 var COOKIE_KEY = "115_cookie";
+var AT_KEY = "115_cookie_at";
 var LAST_SIGN_KEY = "115_last_sign";
 
 // ---------- SHA-1（FIPS 180-1，纯 JS 实现，Loon 没有 crypto 模块）----------
@@ -198,6 +199,9 @@ function detailFromData(data) {
 
     // 115 的登录态错误码（见 p115client check_response）
     if (errno === 99 || errno === 911 || errno === 40101032 || errno === "99" || errno === "911" || errno === "40101032") {
+      // 登录态已死：清掉已存 Cookie，下次打开 115 App 时捕获脚本会重新抓（不再受 6 小时新鲜度限制）
+      $persistentStore.write("", COOKIE_KEY);
+      $persistentStore.write("0", AT_KEY);
       notify("115 签到失败", "Cookie 已过期", "请打开一次 115 App 重新获取 Cookie（会自动更新）。");
     } else if (errno === 40101004 || errno === "40101004") {
       notify("115 签到失败", "IP 登录异常", "115 提示 IP 登录异常，请稍候再试（换个网络或过段时间再打开 App）。");

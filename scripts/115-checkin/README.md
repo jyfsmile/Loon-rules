@@ -29,7 +29,7 @@ loon://import?plugin=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fjyfsmile%2FLoon-rules
 1. **确认 MITM 可用**：Loon 的证书必须已安装并信任（设置 → 通用 → 描述文件与设备管理里信任证书），否则 Loon 读不到 115 App 请求头里的 Cookie。
 2. **导入插件**后，**正常打开一次 115 App**（首页刷一下就行，不用点签到）。
    - 插件会命中 App 启动时发往 `proapi.115.com` 的请求，从请求头里取出 Cookie 存进 Loon。
-   - 抓到后会弹通知「115 Cookie 已更新」，就说明这一步成了。
+   - 第一次抓到会弹通知「115 Cookie 已更新」，就说明这一步成了。
    - 如果你装了多个 115 系 App（115 / 115生活），用哪个 App 打开就抓哪个的；签到用的是 115 App（UID 里 ssoent 为 D3）的 Cookie。
 3. 之后每天 **09:00** 自动签到，成功、已签过、失败都会弹通知告诉你结果。
 
@@ -37,8 +37,9 @@ loon://import?plugin=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fjyfsmile%2FLoon-rules
 
 - 存的键名：`115_cookie`（签到脚本和捕获脚本共用同一个键）。
 - 只保存同时带 `UID`、`CID`、`SEID` 的完整 Cookie；缺字段时不会覆盖已存的完整 Cookie。
+- 已存 Cookie 不满 6 小时视为未失效，打开 App 不会重复抓；超过 6 小时才静默刷新一次（成功不通知），只有抓取失败时才通知。
 - **网页版 Cookie 不能用**：115 签到接口不接受浏览器网页版 Cookie（UID 里 ssoent 为 `A1`）。如果抓到的是网页版，脚本不会保存，还会提醒你去打开 115 App。
-- Cookie 过期时签到会失败并通知「Cookie 已过期」——这时只要再打开一次 115 App 就会自动更新，不用手动填。
+- Cookie 过期时签到会失败并通知「Cookie 已过期」，同时旧 Cookie 会被清掉——这时只要再打开一次 115 App 就会自动更新，不用手动填。
 - 通知里不会带 Cookie 的任何值。
 
 ## 接口依据
