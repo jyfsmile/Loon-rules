@@ -15,8 +15,9 @@
 //
 // Cookie 字段要求：必须同时有 UID、CID、SEID 才保存；
 // 缺字段时不覆盖已存的完整 Cookie，避免把好的 Cookie 冲掉。
-// 通知做了节流：同一类提醒 1 小时内最多发一次，避免刷屏。
-// 通知里不带 Cookie 的任何值。
+// 通知做了节流：提醒类通知同一类 1 小时内最多发一次；
+// “Cookie 已更新”成功通知只在 UID/CID/SEID 变了、且距离上次超过 6 小时才发，
+// 避免打开一次 App 连弹好几次。通知里不带 Cookie 的任何值。
 //
 // 存取键名（与 115_checkin.js 一致）：
 //   115_cookie            - 完整 Cookie 字符串
@@ -27,6 +28,8 @@ var COOKIE_KEY = "115_cookie";
 var AT_KEY = "115_cookie_at";
 var NOTIFY_KEY = "115_cookie_notify_at";
 var NOTIFY_INTERVAL = 3600 * 1000; // 同一类提醒 1 小时最多一次
+var OK_KEY = "115_cookie_ok_at";
+var OK_INTERVAL = 6 * 3600 * 1000; // 成功通知 6 小时最多一次
 
 function getCookieValue(cookieStr, name) {
   var m = cookieStr.match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
@@ -85,12 +88,25 @@ function throttledNotify(title, sub, body) {
     return;
   }
 
-  // App 的 Cookie：只有和已存的不同才保存 + 通知，避免每次打开 App 都弹通知
+  // App 的 Cookie：只有 UID/CID/SEID 其中之一变了才算“更新”。
+  // 115 每次请求带的完整 Cookie 字符串都可能有细微差别（字段顺序、附加字段），
+  // 直接比整串会导致打开一次 App 连弹好几次通知。
+  // 每次都保存最新的完整 Cookie（供签到用），但“已更新”通知只在关键字段变了、
+  // 且距离上次成功通知超过 6 小时才发一次。
   var oldCookie = $persistentStore.read(COOKIE_KEY) || "";
-  if (cookieHeader !== oldCookie) {
-    $persistentStore.write(cookieHeader, COOKIE_KEY);
-    $persistentStore.write(String(Date.now()), AT_KEY);
-    $notification.post("115 Cookie 已更新", ssoent ? ("App：" + ssoent) : "", "明早 09:00 自动签到。");
+  var oldUid = getCookieValue(oldCookie, "UID");
+  var oldCid = getCookieValue(oldCookie, "CID");
+  var oldSeid = getCookieValue(oldCookie, "SEID");
+  var changed = (!oldCookie || uid !== oldUid || cid !== oldCid || seid !== oldSeid);
+  $persistentStore.write(cookieHeader, COOKIE_KEY);
+  $persistentStore.write(String(Date.now()), AT_KEY);
+  if (changed) {
+    var nowOk = Date.now();
+    var lastOk = parseInt($persistentStore.read(OK_KEY) || "0", 10) || 0;
+    if (nowOk - lastOk >= OK_INTERVAL) {
+      $persistentStore.write(String(nowOk), OK_KEY);
+      $notification.post("115 Cookie 已更新", ssoent ? ("App：" + ssoent) : "", "明早 09:00 自动签到。");
+    }
   }
   $done({});
 })();
