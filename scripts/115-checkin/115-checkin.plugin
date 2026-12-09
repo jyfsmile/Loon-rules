@@ -1,0 +1,19 @@
+#!name=115 网盘每日签到
+#!desc=每天 09:00 自动签到领积分；打开 115 App 自动更新 Cookie（Cookie 只存在本机 Loon 里）
+#!author=jyfsmile
+#!homepage=https://github.com/jyfsmile/Loon-rules
+
+# 使用方法：
+#   1. Loon 里导入本插件（见 README）。
+#   2. 打开一次 115 App（首页刷一下），Cookie 会自动捕获并弹通知确认。
+#   3. 之后每天 09:00 自动签到，成功/失败都会通知。
+# 注意：
+#   - 需要 Loon 的 MITM 证书已安装并信任，否则抓不到 App 请求头里的 Cookie。
+#   - 签到必须用 115 App 的 Cookie，浏览器网页版 Cookie 会失败（插件会自动识别并提醒）。
+
+[Script]
+cron "0 9 * * *" script-path=https://cdn.jsdelivr.net/gh/jyfsmile/Loon-rules@main/scripts/115-checkin/115_checkin.js, timeout=30, tag=115 每日签到
+http-request ^https://proapi\.115\.com/ script-path=https://cdn.jsdelivr.net/gh/jyfsmile/Loon-rules@main/scripts/115-checkin/115_cookie.js, requires-body=false, timeout=10, tag=115 Cookie 获取
+
+[Mitm]
+hostname = proapi.115.com
