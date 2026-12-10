@@ -14,7 +14,10 @@
 //   115_last_sign  - 上次签到成功的日期（YYYY-MM-DD）
 
 var API_URL = "https://proapi.115.com/android/2.0/user/points_sign";
-var UA = "Mozilla/5.0 AppleWebKit/600 Safari/600 Chrome/124.0.0.0 115disk/99.99.99.99";
+// 注意：UA 必须用普通的 "Mozilla/5.0"（与 p115client 默认一致）。
+// 之前用的仿 115 客户端 UA（带 115disk/99.99.99.99）会被 115 网关直接以 HTTP 405 拒绝
+//（2026-12-10 09:00 首次自动签到因此失败；已用 curl 对照验证：换 UA 立即恢复 200）。
+var UA = "Mozilla/5.0";
 var COOKIE_KEY = "115_cookie";
 var AT_KEY = "115_cookie_at";
 var LAST_SIGN_KEY = "115_last_sign";
