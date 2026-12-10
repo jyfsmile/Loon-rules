@@ -1,0 +1,19 @@
+#!name=115 枫叶签到探针（临时）
+#!desc=临时探针：点一次 App 里的枫叶签到，把疑似签到接口的请求地址弹通知出来，用来定位接口。用完即删。
+#!author=jyfsmile
+#!homepage=https://github.com/jyfsmile/Loon-rules
+
+# 使用方法：
+#   1. Loon 里导入本插件。
+#   2. 打开 115 App → 相伴/生活频道 → 权益中心 → 点「签到」。
+#   3. 点「签到」按钮那一刻弹出来的「115 探针」通知，截给我。
+#   4. 找到接口后删除本插件。
+# 注意：
+#   - 需要 Loon 的 MITM 证书已安装并信任。
+#   - 通知里只有 method + 域名 + 路径，不带 query 参数、不带请求头、不带 Cookie，截图是安全的。
+
+[Script]
+http-request ^https://.*\.115\.com/ script-path=https://cdn.jsdelivr.net/gh/jyfsmile/Loon-rules@main/scripts/115-checkin/115_maple_probe.js, requires-body=false, timeout=10, tag=115 枫叶签到探针
+
+[Mitm]
+hostname = *.115.com
