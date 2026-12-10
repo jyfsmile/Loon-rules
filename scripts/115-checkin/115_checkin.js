@@ -98,16 +98,31 @@ function finish() {
   $done();
 }
 
-// 从签到响应里拼一段可读的详情（字段名未经官方确认，只做尽力展示）
+// 从签到响应里拼一段中文可读的详情。
+// 2026-12-10 09:10 真实账号手动签到验证过的字段：points_num（本次积分 1）、
+// continuous_day（连续签到 1 天）。其余字段名仍按 p115client 惯例尽力匹配，
+// 都对不上时才回退到原始 JSON（不丢信息）。
 function detailFromData(data) {
   if (!data || typeof data !== "object") return "";
   var parts = [];
-  var keys = ["points", "point", "sign_days", "continue_sign_days", "days", "msg", "message"];
-  for (var i = 0; i < keys.length; i++) {
-    if (data[keys[i]] !== undefined && data[keys[i]] !== null && data[keys[i]] !== "") {
-      parts.push(keys[i] + ": " + data[keys[i]]);
+  // [字段名, 中文标签, 后缀]：按展示顺序排列
+  var map = [
+    ["points_num", "本次积分", ""],
+    ["points", "本次积分", ""],
+    ["point", "本次积分", ""],
+    ["continuous_day", "连续签到", "天"],
+    ["continue_sign_days", "连续签到", "天"],
+    ["sign_days", "连续签到", "天"],
+    ["days", "连续签到", "天"]
+  ];
+  for (var i = 0; i < map.length; i++) {
+    var v = data[map[i][0]];
+    if (v !== undefined && v !== null && v !== "") {
+      parts.push(map[i][1] + " " + v + map[i][2]);
     }
   }
+  if (data.msg !== undefined && data.msg !== null && data.msg !== "") parts.push(String(data.msg));
+  else if (data.message !== undefined && data.message !== null && data.message !== "") parts.push(String(data.message));
   if (parts.length) return parts.join("，");
   try { return JSON.stringify(data).slice(0, 200); } catch (e) { return ""; }
 }
